@@ -5,10 +5,18 @@ import { MotionConfig } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Check,
+  Cpu,
   Eye,
   FileText,
+  FolderGit2,
+  Link2,
+  PanelLeftClose,
+  PanelLeftOpen,
   PencilLine,
+  SlidersHorizontal,
+  User,
 } from "lucide-react";
 import { WorkspaceTopBar } from "@/components/builder/WorkspaceTopBar";
 import {
@@ -32,46 +40,54 @@ import { useDraftStorage } from "@/hooks/useDraftStorage";
 import { useReadmeStream } from "@/hooks/useReadmeStream";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
+import {
+  buildTemplateDraftMarkdown,
+  getTemplateById,
+  README_TEMPLATES,
+} from "@/lib/templates";
 import type {
   AchievementItem,
   ProjectItem,
   ReadmeFormData,
-  ReadmeTheme,
+  ReadmeTemplateId,
   WizardStepIndex,
 } from "@/types/readme";
 
-const STEP_META: { title: string; subtitle: string }[] = [
+const STEP_META: {
+  title: string;
+  subtitle: string;
+  Icon: typeof User;
+}[] = [
   {
     title: "Basics",
     subtitle: "Name, GitHub username, target role, and education.",
+    Icon: User,
   },
   {
     title: "Skills",
     subtitle: "Languages, frameworks, databases, and tooling.",
+    Icon: Cpu,
   },
   {
     title: "Projects",
     subtitle: "Drag rows to reorder how projects appear in your README.",
+    Icon: FolderGit2,
   },
   {
     title: "Achievements",
     subtitle: "Hackathons, certifications, and awards.",
+    Icon: Award,
   },
   {
     title: "Contact",
     subtitle: "Links for recruiters and collaborators.",
+    Icon: Link2,
   },
   {
-    title: "Style",
-    subtitle: "Theme palette, writing tone, and optional GitHub widgets.",
+    title: "Template & Style",
+    subtitle: "Layout structure, color palette, writing tone, and widgets.",
+    Icon: SlidersHorizontal,
   },
-];
-
-const VALID_THEMES: ReadmeTheme[] = [
-  "Navy and Sky",
-  "Minimal Light",
-  "Mono",
-  "Sunset",
 ];
 
 const GITHUB_USER_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
@@ -190,7 +206,7 @@ function ProgressRing({ completed, total }: { completed: number; total: number }
   const progress = (completed / total) * circumference;
 
   return (
-    <div className="relative flex h-9 w-9 items-center justify-center">
+    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center">
       <svg className="h-9 w-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
         <circle
           cx="18"
@@ -228,6 +244,8 @@ export function BuilderWorkspace() {
     setStep,
     projectName,
     setProjectName,
+    templateId,
+    setTemplateId,
     lastSavedAt,
     hydrated,
     loadExampleData,
@@ -238,6 +256,7 @@ export function BuilderWorkspace() {
   const {
     markdown,
     previousMarkdown,
+    setMarkdown,
     status,
     errorMessage,
     generate,
@@ -252,26 +271,48 @@ export function BuilderWorkspace() {
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [previewTab, setPreviewTab] = useState<PreviewTab>("preview");
   const [mobilePane, setMobilePane] = useState<"editor" | "preview">("editor");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [templateChangedPending, setTemplateChangedPending] = useState(false);
 
-  // Support optional ?theme= and ?example=1 deep links from landing page
+  const handleSelectTemplate = useCallback(
+    (nextId: ReadmeTemplateId, notify = true) => {
+      const spec = getTemplateById(nextId);
+      setTemplateId(nextId);
+      setFormData((prev) => ({
+        ...prev,
+        style: structuredClone(spec.compatibleStyle),
+      }));
+      if (markdown.trim()) {
+        setTemplateChangedPending(true);
+      }
+      if (notify) {
+        showToast(`Selected ${spec.name} template`, "success");
+      }
+    },
+    [markdown, setFormData, setTemplateId, showToast]
+  );
+
+  // Support optional ?template= and ?example=1 deep links from landing page
   useEffect(() => {
     if (!hydrated) return;
     const params = new URLSearchParams(window.location.search);
-    const themeParam = params.get("theme") as ReadmeTheme | null;
+    const tplParam = params.get("template") as ReadmeTemplateId | null;
     const exampleParam = params.get("example");
 
     if (exampleParam === "1") {
       loadExampleData();
     }
-    if (themeParam && VALID_THEMES.includes(themeParam)) {
+    if (tplParam && README_TEMPLATES.some((t) => t.id === tplParam)) {
+      const spec = getTemplateById(tplParam);
+      setTemplateId(tplParam);
       setFormData((prev) => ({
         ...prev,
-        style: { ...prev.style, theme: themeParam },
+        style: structuredClone(spec.compatibleStyle),
       }));
     }
-  }, [hydrated, loadExampleData, setFormData]);
+  }, [hydrated, loadExampleData, setFormData, setTemplateId]);
 
   // Global Cmd/Ctrl+K listener
   useEffect(() => {
@@ -315,6 +356,7 @@ export function BuilderWorkspace() {
     }
 
     setErrors({});
+    setTemplateChangedPending(false);
     setMobilePane("preview");
     await generate(formData);
   }, [formData, generate, setStep, showToast]);
@@ -334,11 +376,25 @@ export function BuilderWorkspace() {
     }
   }, [formData, handleGenerate, setStep, showToast, step]);
 
+  const handlePreviewTemplateBlueprint = useCallback(() => {
+    const blueprint = buildTemplateDraftMarkdown(formData, templateId);
+    setMarkdown(blueprint);
+    setTemplateChangedPending(false);
+    setMobilePane("preview");
+    showToast(`Loaded ${getTemplateById(templateId).name} blueprint`, "success");
+  }, [formData, setMarkdown, showToast, templateId]);
+
+  const handleRestructureToTemplate = useCallback(async () => {
+    const spec = getTemplateById(templateId);
+    setTemplateChangedPending(false);
+    await refine(spec.refineInstruction);
+  }, [refine, templateId]);
+
   const handleCopy = useCallback(async () => {
     if (!markdown.trim()) return;
     try {
       await navigator.clipboard.writeText(markdown);
-      showToast("Copied markdown to clipboard", "success");
+      showToast("Copied Markdown to clipboard", "success");
     } catch {
       showToast("Unable to copy automatically.", "error");
     }
@@ -405,6 +461,7 @@ export function BuilderWorkspace() {
     resetDraft();
     resetResult();
     setErrors({});
+    setTemplateChangedPending(false);
     setConfirmResetOpen(false);
     showToast("Cleared saved draft", "default", {
       actionLabel: "Undo",
@@ -417,7 +474,7 @@ export function BuilderWorkspace() {
       ...STEP_META.map((item, idx) => ({
         id: `step-${idx}`,
         group: "Go to step",
-        label: `${idx + 1}. ${item.title}`,
+        label: item.title,
         shortcut: `${idx + 1}`,
         onSelect: () => {
           setErrors({});
@@ -425,11 +482,23 @@ export function BuilderWorkspace() {
           setMobilePane("editor");
         },
       })),
+      ...README_TEMPLATES.map((tpl) => ({
+        id: `tpl-${tpl.id}`,
+        group: "Template",
+        label: `Use ${tpl.name}`,
+        onSelect: () => handleSelectTemplate(tpl.id),
+      })),
       {
         id: "generate",
         group: "Action",
         label: "Generate README",
         onSelect: () => void handleGenerate(),
+      },
+      {
+        id: "blueprint",
+        group: "Action",
+        label: "Preview template blueprint",
+        onSelect: handlePreviewTemplateBlueprint,
       },
       {
         id: "example",
@@ -440,7 +509,7 @@ export function BuilderWorkspace() {
       {
         id: "copy",
         group: "Export",
-        label: "Copy markdown",
+        label: "Copy Markdown",
         onSelect: () => void handleCopy(),
       },
       {
@@ -452,7 +521,7 @@ export function BuilderWorkspace() {
       {
         id: "tab-preview",
         group: "View",
-        label: "Show rendered preview",
+        label: "Show Preview tab",
         onSelect: () => {
           setPreviewTab("preview");
           setMobilePane("preview");
@@ -461,7 +530,7 @@ export function BuilderWorkspace() {
       {
         id: "tab-raw",
         group: "View",
-        label: "Show raw markdown",
+        label: "Show Markdown editor tab",
         onSelect: () => {
           setPreviewTab("raw");
           setMobilePane("preview");
@@ -470,7 +539,7 @@ export function BuilderWorkspace() {
       {
         id: "tab-diff",
         group: "View",
-        label: "Show diff vs previous",
+        label: "Show Diff tab",
         onSelect: () => {
           setPreviewTab("diff");
           setMobilePane("preview");
@@ -479,13 +548,13 @@ export function BuilderWorkspace() {
       {
         id: "theme-light",
         group: "Theme",
-        label: "Switch to light theme",
+        label: "Switch to Light theme",
         onSelect: () => updateTheme("light"),
       },
       {
         id: "theme-dark",
         group: "Theme",
-        label: "Switch to dark theme",
+        label: "Switch to Dark theme",
         onSelect: () => updateTheme("dark"),
       },
     ],
@@ -494,6 +563,8 @@ export function BuilderWorkspace() {
       handleDownload,
       handleGenerate,
       handleLoadExample,
+      handlePreviewTemplateBlueprint,
+      handleSelectTemplate,
       setStep,
       updateTheme,
     ]
@@ -509,6 +580,8 @@ export function BuilderWorkspace() {
           onProjectNameChange={setProjectName}
           lastSavedAt={lastSavedAt}
           hasMarkdown={Boolean(markdown.trim())}
+          previewTab={previewTab}
+          onPreviewTabChange={setPreviewTab}
           onOpenPalette={() => setPaletteOpen(true)}
           onCopy={() => void handleCopy()}
           onDownload={handleDownload}
@@ -524,13 +597,14 @@ export function BuilderWorkspace() {
           commands={commands}
         />
 
-        {/* Mobile top stepper & Editor/Preview bar */}
+        {/* Mobile / Tablet compact top stepper & Editor/Preview bar */}
         <div className="border-b border-hairline bg-surface px-4 py-2.5 lg:hidden">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
               {STEP_META.map((item, idx) => {
                 const active = step === idx && mobilePane === "editor";
                 const done = completionStates[idx];
+                const StepIcon = item.Icon;
                 return (
                   <button
                     key={item.title}
@@ -546,12 +620,12 @@ export function BuilderWorkspace() {
                         : "border-hairline bg-subtleBg text-muted"
                     }`}
                   >
-                    {done && (
-                      <Check className="h-3 w-3 text-success" strokeWidth={2} />
+                    {done ? (
+                      <Check className="h-3.5 w-3.5 text-success" strokeWidth={2} />
+                    ) : (
+                      <StepIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
                     )}
-                    <span>
-                      {idx + 1}. {item.title}
-                    </span>
+                    <span>{item.title}</span>
                   </button>
                 );
               })}
@@ -580,64 +654,90 @@ export function BuilderWorkspace() {
         </div>
 
         {/* Main 3-pane workspace */}
-        <main className="mx-auto w-full max-w-container flex-1 px-6 py-6">
+        <main className="mx-auto w-full max-w-container flex-1 px-4 py-6 sm:px-6">
           {!hydrated ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[210px_1fr_1fr]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_1fr]">
               <div className="h-64 animate-pulse rounded-card bg-surface border border-hairline" />
               <div className="h-96 animate-pulse rounded-card bg-surface border border-hairline" />
               <div className="h-96 animate-pulse rounded-card bg-surface border border-hairline" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[210px_minmax(0,1fr)_minmax(0,1.06fr)]">
+            <div
+              className={`grid grid-cols-1 items-start gap-6 ${
+                sidebarCollapsed
+                  ? "lg:grid-cols-[56px_minmax(0,1fr)_minmax(0,1.06fr)]"
+                  : "lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.06fr)]"
+              }`}
+            >
               {/* Left Sidebar (Desktop) */}
               <aside
                 aria-label="Builder sections"
-                className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-5"
+                className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4"
               >
-                <div className="flex items-center gap-3 px-1">
-                  <ProgressRing
-                    completed={completedCount}
-                    total={STEP_META.length}
-                  />
-                  <div>
-                    <div className="text-[13px] font-semibold text-ink">
-                      Profile setup
+                <div className="flex items-center justify-between gap-2 px-1">
+                  {!sidebarCollapsed && (
+                    <div className="flex items-center gap-2.5">
+                      <ProgressRing
+                        completed={completedCount}
+                        total={STEP_META.length}
+                      />
+                      <div>
+                        <div className="text-[13px] font-semibold text-ink">
+                          Workspace
+                        </div>
+                        <div className="text-[12px] text-muted">
+                          {completedCount} of {STEP_META.length} ready
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-[12px] text-muted">
-                      {completedCount} of {STEP_META.length} sections filled
-                    </div>
-                  </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSidebarCollapsed((c) => !c)}
+                    title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-control text-muted hover:bg-subtleBg hover:text-ink"
+                  >
+                    {sidebarCollapsed ? (
+                      <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} />
+                    ) : (
+                      <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
+                    )}
+                  </button>
                 </div>
 
                 <nav aria-label="Workspace steps" className="space-y-1">
                   {STEP_META.map((item, idx) => {
                     const active = step === idx;
                     const done = completionStates[idx];
+                    const StepIcon = item.Icon;
                     return (
                       <button
                         key={item.title}
                         type="button"
+                        title={item.title}
                         onClick={() => {
                           setErrors({});
                           setStep(idx as WizardStepIndex);
                         }}
                         className={`flex w-full items-center justify-between rounded-control px-2.5 py-2 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           active
-                            ? "bg-surface text-ink shadow-card border border-hairline"
-                            : "text-muted hover:bg-subtleBg hover:text-ink border border-transparent"
+                            ? "border border-hairline bg-surface text-ink shadow-card"
+                            : "border border-transparent text-muted hover:bg-subtleBg hover:text-ink"
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <span
-                            className={`font-mono text-[11px] ${
+                        <span className="flex items-center gap-2.5">
+                          <StepIcon
+                            className={`h-4 w-4 shrink-0 ${
                               active ? "text-accentInk" : "text-subtle"
                             }`}
-                          >
-                            0{idx + 1}
-                          </span>
-                          <span>{item.title}</span>
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                          {!sidebarCollapsed && <span>{item.title}</span>}
                         </span>
-                        {done && (
+                        {!sidebarCollapsed && done && (
                           <Check
                             className="h-3.5 w-3.5 text-success"
                             strokeWidth={2}
@@ -649,25 +749,31 @@ export function BuilderWorkspace() {
                   })}
                 </nav>
 
-                <div className="space-y-2 border-t border-hairline pt-4">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    onClick={() => void handleGenerate()}
-                    className="w-full"
-                  >
-                    Generate README
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleLoadExample}
-                    className="w-full"
-                  >
-                    <FileText className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    <span>Load example</span>
-                  </Button>
-                </div>
+                {!sidebarCollapsed && (
+                  <div className="space-y-2 border-t border-hairline pt-4">
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => void handleGenerate()}
+                      className="w-full"
+                    >
+                      Generate README
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleLoadExample}
+                      className="w-full"
+                    >
+                      <FileText
+                        className="h-3.5 w-3.5"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      <span>Load example</span>
+                    </Button>
+                  </div>
+                )}
               </aside>
 
               {/* Center Form Pane */}
@@ -744,6 +850,8 @@ export function BuilderWorkspace() {
                 )}
                 {step === 5 && (
                   <StepStyle
+                    templateId={templateId}
+                    onTemplateChange={(id) => handleSelectTemplate(id)}
                     value={formData.style}
                     onChange={(style) => setFormData({ ...formData, style })}
                   />
@@ -773,20 +881,25 @@ export function BuilderWorkspace() {
               <section
                 aria-label="Live README preview"
                 className={`lg:sticky lg:top-20 lg:h-[calc(100vh-104px)] ${
-                  mobilePane === "editor" ? "hidden lg:block" : "block min-h-[70vh]"
+                  mobilePane === "editor" ? "hidden lg:block" : "block min-h-[75vh]"
                 }`}
               >
                 <PreviewPane
                   formData={formData}
+                  templateId={templateId}
+                  templateChangedPending={templateChangedPending}
                   markdown={markdown}
                   previousMarkdown={previousMarkdown}
                   status={status}
                   errorMessage={errorMessage}
                   activeTab={previewTab}
                   onTabChange={setPreviewTab}
+                  onMarkdownChange={setMarkdown}
                   onGenerate={() => void handleGenerate()}
                   onStop={cancel}
                   onRefine={(instruction) => void refine(instruction)}
+                  onRestructureToTemplate={() => void handleRestructureToTemplate()}
+                  onPreviewTemplateBlueprint={handlePreviewTemplateBlueprint}
                   onCopy={() => void handleCopy()}
                   onDownload={handleDownload}
                   onLoadExample={handleLoadExample}

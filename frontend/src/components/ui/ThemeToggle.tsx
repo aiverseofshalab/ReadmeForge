@@ -1,13 +1,12 @@
 "use client";
 
 import React from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme, type ThemePreference } from "@/hooks/useTheme";
 
 const MODES: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
 ];
 
 export function ThemeToggle() {
@@ -16,7 +15,7 @@ export function ThemeToggle() {
   return (
     <div
       role="radiogroup"
-      aria-label="Appearance"
+      aria-label="Theme appearance"
       className="inline-flex items-center rounded-control border border-hairline bg-subtleBg p-0.5"
     >
       {MODES.map(({ value, label, Icon }) => {
@@ -27,7 +26,7 @@ export function ThemeToggle() {
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={`${label} appearance`}
+            aria-label={`${label} theme`}
             title={`${label} theme`}
             onClick={() => updateTheme(value)}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${

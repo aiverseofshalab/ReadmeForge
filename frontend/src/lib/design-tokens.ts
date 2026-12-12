@@ -1,7 +1,7 @@
 /**
  * Production B2B SaaS design tokens for ReadmeForge.
- * Ink-on-paper light mode (#FAFAF9 / #FFFFFF / #0F1115) with refined graphite dark mode (#0E0F11 / #16171A).
- * Single accent: deep indigo-blue (#2F5BEA).
+ * Light theme default (#FAFAF9 / #FFFFFF / #0F1115) with refined graphite dark mode (#0E0F11 / #16171A).
+ * Single primary accent: deep indigo-blue (#2F5BEA).
  */
 
 export const colors = {
@@ -10,7 +10,7 @@ export const colors = {
     surface: "#FFFFFF",
     subtle: "#F4F3F0",
     input: "#FFFFFF",
-    navGlass: "rgba(250, 250, 249, 0.86)",
+    navGlass: "rgba(250, 250, 249, 0.88)",
     textPrimary: "#0F1115",
     textMuted: "#5B616B",
     textSubtle: "#7A808A",
@@ -26,7 +26,7 @@ export const colors = {
     surface: "#16171A",
     subtle: "#1D1F23",
     input: "#16171A",
-    navGlass: "rgba(14, 15, 17, 0.86)",
+    navGlass: "rgba(14, 15, 17, 0.88)",
     textPrimary: "#F4F4F5",
     textMuted: "#9BA1AA",
     textSubtle: "#6C727D",
@@ -42,13 +42,14 @@ export const colors = {
 export const layout = {
   maxWidth: "1200px",
   gutter: "24px",
-  sectionGapDesktop: "120px",
+  sectionGapDesktop: "112px",
   columns: 12,
 } as const;
 
 export const radii = {
   control: "8px",
   card: "12px",
+  panel: "16px",
   pill: "9999px",
 } as const;
 

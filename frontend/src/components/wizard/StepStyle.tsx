@@ -1,9 +1,12 @@
 "use client";
 
 import React from "react";
+import { Check } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { README_TEMPLATES } from "@/lib/templates";
 import type {
+  ReadmeTemplateId,
   ReadmeTheme,
   ReadmeTone,
   StyleConfig,
@@ -11,6 +14,8 @@ import type {
 } from "@/types/readme";
 
 interface StepStyleProps {
+  templateId: ReadmeTemplateId;
+  onTemplateChange: (id: ReadmeTemplateId) => void;
   value: StyleConfig;
   onChange: (next: StyleConfig) => void;
 }
@@ -70,7 +75,12 @@ const WIDGET_OPTIONS: {
   },
 ];
 
-export function StepStyle({ value, onChange }: StepStyleProps) {
+export function StepStyle({
+  templateId,
+  onTemplateChange,
+  value,
+  onChange,
+}: StepStyleProps) {
   const toggleOption = (key: keyof StyleOptions, checked: boolean) => {
     onChange({
       ...value,
@@ -83,12 +93,73 @@ export function StepStyle({ value, onChange }: StepStyleProps) {
 
   return (
     <div className="divide-y divide-hairline">
-      <div className="space-y-5 pb-6">
+      {/* Structural Template Selection */}
+      <div className="space-y-3 pb-6">
+        <div>
+          <h2 className="text-[14px] font-semibold text-ink">
+            README structure template
+          </h2>
+          <p className="mt-0.5 text-[12px] text-muted">
+            Select a layout structure. Choosing a template applies compatible
+            theme, tone, and widget defaults and guides draft restructuring.
+          </p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="README structure template"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        >
+          {README_TEMPLATES.map((tpl) => {
+            const selected = tpl.id === templateId;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onTemplateChange(tpl.id)}
+                className={`flex flex-col rounded-control border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  selected
+                    ? "border-accent bg-accent/5"
+                    : "border-hairline bg-surface hover:bg-subtleBg/60"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-ink">
+                    {tpl.name}
+                  </span>
+                  {selected && (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-accentInk"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                <span className="mt-0.5 text-[11.5px] text-muted">
+                  {tpl.audience}
+                </span>
+                <span className="mt-2 line-clamp-2 text-[11px] text-subtle">
+                  {tpl.sections.join(" · ")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Color Theme & Writing Tone */}
+      <div className="space-y-5 py-6">
         <div className="space-y-2">
           <span className="block text-[13px] font-medium text-ink">
-            README color theme
+            Color palette
           </span>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="README color theme">
+          <div
+            className="grid grid-cols-2 gap-2"
+            role="radiogroup"
+            aria-label="Color palette"
+          >
             {THEME_OPTIONS.map((option) => {
               const selected = value.theme === option.value;
               return (
@@ -129,13 +200,14 @@ export function StepStyle({ value, onChange }: StepStyleProps) {
         </div>
       </div>
 
+      {/* GitHub Widgets */}
       <div className="pt-6">
         <div className="mb-2">
           <h2 className="text-[14px] font-semibold text-ink">
-            Widgets and badges
+            GitHub profile widgets
           </h2>
           <p className="mt-0.5 text-[12px] text-muted">
-            Select which optional GitHub cards to include.
+            Select which optional GitHub cards and badges to include.
           </p>
         </div>
 

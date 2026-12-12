@@ -4,20 +4,20 @@ import React from "react";
 import { MarkdownPreview } from "@/components/studio/MarkdownPreview";
 import { DEMO_MARKDOWN_PREVIEW } from "@/lib/example-data";
 
-const PLAIN_DEFAULT_README = `### Hi there
+const UNSTRUCTURED_README = `### Hi there
 
-My name is Aarav and I am a developer.
+I am Aarav, a developer.
 
-- I am currently working on web apps
-- I am currently learning backend engineering
-- Reach me at my email
-- Fun fact: I like coffee`;
+- Currently working on coding projects
+- Currently learning backend and cloud
+- Ask me about JavaScript
+- Reach me via email`;
 
 export function BeforeAfterSection() {
   return (
     <section
       id="before-after"
-      className="border-t border-hairline py-20 lg:py-[120px]"
+      className="border-t border-hairline py-20 lg:py-[112px]"
     >
       <div className="mx-auto max-w-container px-6">
         <div className="max-w-2xl">
@@ -25,12 +25,12 @@ export function BeforeAfterSection() {
             Before and after
           </p>
           <h2 className="mt-2 text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-ink sm:text-[32px]">
-            Replace generic starter bullets with verifiable engineering proof.
+            From unstructured starter bullets to a clear engineering portfolio.
           </h2>
           <p className="mt-3 text-[16px] leading-[26px] text-muted">
-            Side-by-side comparison between GitHub&apos;s default profile
-            starter text and a ReadmeForge output built strictly from your
-            inputs.
+            Compare GitHub&apos;s default starter text against an organized
+            profile layout with categorized skills, featured projects, and
+            consistent visual hierarchy.
           </p>
         </div>
 
@@ -39,16 +39,21 @@ export function BeforeAfterSection() {
           <div className="flex flex-col overflow-hidden rounded-card border border-hairline bg-subtleBg/60 lg:col-span-5">
             <div className="flex h-10 items-center justify-between border-b border-hairline px-4">
               <span className="text-[13px] font-medium text-muted">
-                Default starter README
+                Unstructured starter README
               </span>
               <span className="rounded border border-hairline bg-surface px-2 py-0.5 text-[11px] text-subtle">
                 Before
               </span>
             </div>
-            <div className="flex-1 p-5">
+            <div className="flex-1 p-5 space-y-4">
               <pre className="whitespace-pre-wrap font-mono text-[13px] leading-[1.65] text-muted">
-                {PLAIN_DEFAULT_README}
+                {UNSTRUCTURED_README}
               </pre>
+              <ul className="space-y-1.5 border-t border-hairline pt-4 text-[12px] text-muted">
+                <li>• No clear summary of engineering focus</li>
+                <li>• Skills and tech stack unlisted or buried</li>
+                <li>• No featured projects or links</li>
+              </ul>
             </div>
           </div>
 
@@ -56,7 +61,7 @@ export function BeforeAfterSection() {
           <div className="flex flex-col overflow-hidden rounded-card border border-hairline bg-surface shadow-card lg:col-span-7">
             <div className="flex h-10 items-center justify-between border-b border-hairline px-4">
               <span className="text-[13px] font-medium text-ink">
-                Generated with ReadmeForge
+                Structured with ReadmeForge
               </span>
               <span className="rounded bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accentInk">
                 After

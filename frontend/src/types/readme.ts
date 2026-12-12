@@ -6,6 +6,14 @@ export type ReadmeTheme = "Navy and Sky" | "Minimal Light" | "Mono" | "Sunset";
 
 export type ReadmeTone = "professional" | "friendly" | "bold";
 
+export type ReadmeTemplateId =
+  | "minimal-developer"
+  | "professional-portfolio"
+  | "open-source"
+  | "student-fresher"
+  | "technical-specialist"
+  | "founder-builder";
+
 export type SkillCategoryKey =
   | "languages"
   | "frontend"

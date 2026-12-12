@@ -18,35 +18,38 @@ export function Navbar() {
       className="sticky top-0 z-40 border-b border-hairline backdrop-blur-md"
       style={{ backgroundColor: "var(--bg-nav-glass)" }}
     >
-      <div className="mx-auto flex h-14 max-w-container items-center justify-between gap-4 px-6">
-        <div className="flex items-center gap-8">
+      <div className="mx-auto grid h-14 max-w-container grid-cols-2 items-center px-6 md:grid-cols-3">
+        <div className="flex items-center justify-start">
           <Link
             href="/"
             className="inline-flex h-9 items-center rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Wordmark />
           </Link>
-
-          <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-[14px] font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center justify-center gap-6 md:flex"
+        >
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-[14px] font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center justify-end gap-2.5">
           <ThemeToggle />
           <Link
             href="/builder"
             className="inline-flex h-9 items-center justify-center rounded-control bg-accent px-3.5 text-[14px] font-medium text-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
-            Open builder
+            Get Started
           </Link>
         </div>
       </div>

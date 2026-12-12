@@ -1,17 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { ReadmeFormData, WizardStepIndex } from "@/types/readme";
+import type {
+  ReadmeFormData,
+  ReadmeTemplateId,
+  WizardStepIndex,
+} from "@/types/readme";
 import { EMPTY_FORM_DATA, EXAMPLE_FORM_DATA } from "@/lib/example-data";
 
 const DRAFT_KEY = "readmeforge-draft-v1";
 const STEP_KEY = "readmeforge-step-v1";
 const NAME_KEY = "readmeforge-project-name-v1";
+const TEMPLATE_KEY = "readmeforge-template-v1";
+
+const VALID_TEMPLATE_IDS: ReadmeTemplateId[] = [
+  "minimal-developer",
+  "professional-portfolio",
+  "open-source",
+  "student-fresher",
+  "technical-specialist",
+  "founder-builder",
+];
 
 export function useDraftStorage() {
   const [formData, setFormData] = useState<ReadmeFormData>(EMPTY_FORM_DATA);
   const [step, setStep] = useState<WizardStepIndex>(0);
   const [projectName, setProjectName] = useState("profile-readme");
+  const [templateId, setTemplateId] = useState<ReadmeTemplateId>(
+    "professional-portfolio"
+  );
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -56,6 +73,13 @@ export function useDraftStorage() {
       if (savedName) {
         setProjectName(savedName);
       }
+
+      const savedTemplate = localStorage.getItem(
+        TEMPLATE_KEY
+      ) as ReadmeTemplateId | null;
+      if (savedTemplate && VALID_TEMPLATE_IDS.includes(savedTemplate)) {
+        setTemplateId(savedTemplate);
+      }
     } catch {
       // Ignore corrupted draft data
     } finally {
@@ -92,6 +116,16 @@ export function useDraftStorage() {
     }
   }, [projectName, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(TEMPLATE_KEY, templateId);
+      setLastSavedAt(Date.now());
+    } catch {
+      // Ignore
+    }
+  }, [templateId, hydrated]);
+
   const loadExampleData = useCallback(() => {
     setFormData(structuredClone(EXAMPLE_FORM_DATA));
     setProjectName("aaravmehta-readme");
@@ -105,10 +139,12 @@ export function useDraftStorage() {
     setFormData(structuredClone(EMPTY_FORM_DATA));
     setStep(0);
     setProjectName("profile-readme");
+    setTemplateId("professional-portfolio");
     try {
       localStorage.removeItem(DRAFT_KEY);
       localStorage.removeItem(STEP_KEY);
       localStorage.removeItem(NAME_KEY);
+      localStorage.removeItem(TEMPLATE_KEY);
     } catch {
       // Ignore
     }
@@ -121,6 +157,8 @@ export function useDraftStorage() {
     setStep,
     projectName,
     setProjectName,
+    templateId,
+    setTemplateId,
     lastSavedAt,
     hydrated,
     loadExampleData,

@@ -4,18 +4,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "ReadmeForge - GitHub profile README generator",
   description:
-    "Generate clean, structured GitHub profile README.md files from your projects, stack, and experience.",
+    "Create structured, developer-ready GitHub profile README.md files with distinct templates, live preview, and Markdown export.",
 };
 
 const themeInitScript = `
 (function() {
   try {
     var stored = localStorage.getItem('readmeforge-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var mode = stored === 'light' || stored === 'dark' ? stored : 'system';
-    var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
-    if (isDark) document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
+    if (stored === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   } catch (e) {}
 })();
 `;

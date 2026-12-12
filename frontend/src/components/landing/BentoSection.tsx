@@ -1,110 +1,47 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, Download, Send } from "lucide-react";
-
-const THEME_SWATCHES = [
-  { name: "Navy and Sky", bg: "#0B2545", accent: "#38BDF8", text: "#F8FAFC" },
-  { name: "Minimal Light", bg: "#F4F4F5", accent: "#18181B", text: "#18181B" },
-  { name: "Mono", bg: "#18181B", accent: "#A1A1AA", text: "#FAFAFA" },
-  { name: "Sunset", bg: "#431407", accent: "#FB923C", text: "#FFF7ED" },
-];
+import { Send } from "lucide-react";
+import { MarkdownPreview } from "@/components/studio/MarkdownPreview";
+import { README_TEMPLATES } from "@/lib/templates";
 
 export function BentoSection() {
-  const [activeTheme, setActiveTheme] = useState(THEME_SWATCHES[0]);
-  const [refineText, setRefineText] = useState("Make the bio two lines");
-  const [refineApplied, setRefineApplied] = useState(false);
-  const [viewTab, setViewTab] = useState<"rendered" | "raw">("rendered");
+  const [selectedTpl, setSelectedTpl] = useState(README_TEMPLATES[0]);
+  const [rawSnippet, setRawSnippet] = useState(
+    "### PulseQueue\nDistributed Go task queue with Redis dead-letter retries."
+  );
+  const [viewMode, setViewMode] = useState<"preview" | "raw">("preview");
+  const [refineText, setRefineText] = useState("Make project bullets shorter");
+  const [refined, setRefined] = useState(false);
   const [widgets, setWidgets] = useState({
     stats: true,
     streak: true,
     typing: true,
-    openToWork: false,
+    openToWork: true,
   });
-  const [copiedDemo, setCopiedDemo] = useState(false);
 
   return (
-    <section id="product" className="border-t border-hairline py-20 lg:py-[120px]">
+    <section id="product" className="border-t border-hairline py-20 lg:py-[112px]">
       <div className="mx-auto max-w-container px-6">
         <div className="max-w-2xl">
           <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-accentInk">
-            Product capabilities
+            Product
           </p>
           <h2 className="mt-2 text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-ink sm:text-[32px]">
-            Built like an editor, not a form submission.
+            Built as a complete README authoring workspace.
           </h2>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Tile 1: Live theme switcher (7 cols) */}
-          <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-[16px] font-semibold text-ink">
-                  Coordinated color themes
-                </h3>
-                <p className="mt-1 text-[14px] text-muted">
-                  Click a swatch to preview how banners and badges match.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {THEME_SWATCHES.map((swatch) => {
-                  const active = swatch.name === activeTheme.name;
-                  return (
-                    <button
-                      key={swatch.name}
-                      type="button"
-                      onClick={() => setActiveTheme(swatch)}
-                      aria-label={`Preview ${swatch.name} theme`}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-[12px] font-medium transition-colors ${
-                        active
-                          ? "border-accent bg-subtleBg text-ink"
-                          : "border-hairline bg-surface text-muted hover:text-ink"
-                      }`}
-                    >
-                      <span
-                        className="h-3 w-3 rounded-full border border-hairline"
-                        style={{ backgroundColor: swatch.bg }}
-                      />
-                      <span className="hidden sm:inline">{swatch.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div
-              className="mt-5 rounded-[8px] border border-hairline p-4 transition-colors duration-200"
-              style={{ backgroundColor: activeTheme.bg, color: activeTheme.text }}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-[16px] font-semibold">Aarav Mehta</div>
-                  <div className="text-[12px] opacity-80">
-                    Software Engineer · {activeTheme.name}
-                  </div>
-                </div>
-                <span
-                  className="rounded px-2.5 py-1 font-mono text-[11px] font-medium"
-                  style={{
-                    backgroundColor: activeTheme.accent,
-                    color: activeTheme.bg === "#F4F4F5" ? "#FFFFFF" : "#0F1115",
-                  }}
-                >
-                  Open to Work
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Tile 2: Streaming generation (5 cols) */}
+          {/* 1. AI-powered README generation (5 cols) */}
           <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-5">
             <div>
               <h3 className="text-[16px] font-semibold text-ink">
-                Streaming output
+                AI-powered README generation
               </h3>
               <p className="mt-1 text-[14px] text-muted">
-                Markdown arrives token by token over SSE with instant cancel.
+                Streams structured Markdown over SSE using only the facts you
+                provide.
               </p>
             </div>
 
@@ -112,78 +49,33 @@ export function BentoSection() {
               <div className="h-[2px] w-full bg-hairline">
                 <div className="h-full w-3/4 bg-accent" />
               </div>
-              <div className="space-y-1.5 p-3 font-mono text-[12px] text-ink">
-                <div className="text-muted">POST /api/generate → 200 text/event-stream</div>
-                <div>## Featured Projects</div>
-                <div className="text-muted">- PulseQueue (Go, Redis)</div>
+              <div className="space-y-1.5 p-3 font-mono text-[12px]">
+                <div className="text-muted">POST /api/generate · 200 SSE</div>
+                <div className="text-ink">### Featured Projects</div>
+                <div className="text-muted">- PulseQueue (`Go`, `Redis`)</div>
               </div>
             </div>
           </div>
 
-          {/* Tile 3: Refine with instructions (5 cols) */}
-          <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-5">
-            <div>
-              <h3 className="text-[16px] font-semibold text-ink">
-                Refine with plain instructions
-              </h3>
-              <p className="mt-1 text-[14px] text-muted">
-                Request targeted edits without re-filling your details.
-              </p>
-            </div>
-
-            <div className="mt-5 space-y-2.5">
-              <div className="rounded-[8px] border border-hairline bg-subtleBg p-2.5 font-mono text-[11.5px]">
-                <div className="text-danger">
-                  - Building systems for distributed teams across India.
-                </div>
-                <div className="text-success">
-                  {refineApplied
-                    ? "+ Systems engineer building Go services in Bengaluru."
-                    : "+ Backend engineer focused on Go and Redis."}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  aria-label="Sample refine instruction"
-                  value={refineText}
-                  onChange={(e) => {
-                    setRefineText(e.target.value);
-                    setRefineApplied(false);
-                  }}
-                  className="h-9 flex-1 rounded-control border border-hairline bg-surface px-2.5 text-[13px] text-ink focus:border-accent focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setRefineApplied((v) => !v)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-control bg-accent px-3 text-[12px] font-medium text-white"
-                >
-                  <Send className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  Apply
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Tile 4: Raw markdown / rendered toggle (7 cols) */}
+          {/* 2. Live preview (7 cols) */}
           <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-[16px] font-semibold text-ink">
-                  Rendered preview and raw markdown
+                  Live preview
                 </h3>
                 <p className="mt-1 text-[14px] text-muted">
-                  Inspect GitHub-flavored rendering side by side with source.
+                  Inspect GitHub-flavored tables, badges, and code blocks in real
+                  time.
                 </p>
               </div>
 
               <div className="inline-flex rounded-control border border-hairline bg-subtleBg p-0.5">
                 <button
                   type="button"
-                  onClick={() => setViewTab("rendered")}
+                  onClick={() => setViewMode("preview")}
                   className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium ${
-                    viewTab === "rendered"
+                    viewMode === "preview"
                       ? "border border-hairline bg-surface text-ink shadow-card"
                       : "text-muted"
                   }`}
@@ -192,9 +84,9 @@ export function BentoSection() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewTab("raw")}
+                  onClick={() => setViewMode("raw")}
                   className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium ${
-                    viewTab === "raw"
+                    viewMode === "raw"
                       ? "border border-hairline bg-surface text-ink shadow-card"
                       : "text-muted"
                   }`}
@@ -204,39 +96,102 @@ export function BentoSection() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-[8px] border border-hairline bg-subtleBg p-3.5">
-              {viewTab === "rendered" ? (
-                <div className="space-y-1.5">
-                  <div className="text-[14px] font-semibold text-ink">
-                    Featured Projects
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5 text-[12px]">
-                    <div className="rounded border border-hairline bg-surface p-2.5">
-                      <div className="font-medium text-ink">PulseQueue</div>
-                      <div className="mt-0.5 text-muted">Go · Redis · Docker</div>
-                    </div>
-                    <div className="rounded border border-hairline bg-surface p-2.5">
-                      <div className="font-medium text-ink">TraceLens</div>
-                      <div className="mt-0.5 text-muted">TypeScript · Next.js</div>
-                    </div>
-                  </div>
-                </div>
+            <div className="mt-4 rounded-[8px] border border-hairline bg-subtleBg p-3.5">
+              {viewMode === "preview" ? (
+                <MarkdownPreview content={rawSnippet} />
               ) : (
-                <pre className="overflow-x-auto font-mono text-[12px] leading-relaxed text-ink">
-                  {`<table><tr>\n  <td><strong>PulseQueue</strong> — Go, Redis, Docker</td>\n  <td><strong>TraceLens</strong> — TypeScript, Next.js</td>\n</tr></table>`}
+                <pre className="font-mono text-[12px] text-ink whitespace-pre-wrap">
+                  {rawSnippet}
                 </pre>
               )}
             </div>
           </div>
 
-          {/* Tile 5: GitHub stats widgets (6 cols) */}
+          {/* 3. Multiple professional templates (7 cols) */}
+          <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-7">
+            <div>
+              <h3 className="text-[16px] font-semibold text-ink">
+                Multiple professional templates
+              </h3>
+              <p className="mt-1 text-[14px] text-muted">
+                Choose structural layouts tailored for students, open-source
+                maintainers, specialists, or founders.
+              </p>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {README_TEMPLATES.slice(0, 4).map((tpl) => {
+                  const active = tpl.id === selectedTpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => setSelectedTpl(tpl)}
+                      className={`h-7 rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors ${
+                        active
+                          ? "border-accent bg-accent/10 text-accentInk"
+                          : "border-hairline bg-subtleBg text-muted hover:text-ink"
+                      }`}
+                    >
+                      {tpl.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-[8px] border border-hairline bg-subtleBg p-3">
+                <div className="text-[11px] font-medium text-muted">
+                  Section order ({selectedTpl.audience})
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {selectedTpl.sections.map((section, idx) => (
+                    <span
+                      key={section}
+                      className="rounded border border-hairline bg-surface px-2 py-0.5 text-[11px] text-ink"
+                    >
+                      {idx + 1}. {section}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Markdown editing (5 cols) */}
+          <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-5">
+            <div>
+              <h3 className="text-[16px] font-semibold text-ink">
+                Markdown editing
+              </h3>
+              <p className="mt-1 text-[14px] text-muted">
+                Edit raw Markdown directly and review line-by-line diffs.
+              </p>
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="bento-md-edit" className="sr-only">
+                Sample Markdown editor
+              </label>
+              <textarea
+                id="bento-md-edit"
+                rows={3}
+                value={rawSnippet}
+                onChange={(e) => setRawSnippet(e.target.value)}
+                className="w-full rounded-[8px] border border-hairline bg-subtleBg p-2.5 font-mono text-[12px] leading-relaxed text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* 5. GitHub profile customization (6 cols) */}
           <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-6">
             <div>
               <h3 className="text-[16px] font-semibold text-ink">
-                Optional GitHub widgets
+                GitHub profile customization
               </h3>
               <p className="mt-1 text-[14px] text-muted">
-                Toggle stats, streak cards, or badges on or off cleanly.
+                Toggle stats cards, contribution streaks, typing SVG, and badges
+                individually.
               </p>
             </div>
 
@@ -278,41 +233,48 @@ export function BentoSection() {
             </div>
           </div>
 
-          {/* Tile 6: One-click export (6 cols) */}
+          {/* 6. AI-powered refinement (6 cols) */}
           <div className="flex flex-col justify-between rounded-card border border-hairline bg-surface p-5 shadow-card lg:col-span-6">
             <div>
               <h3 className="text-[16px] font-semibold text-ink">
-                One-click export
+                AI-powered refinement
               </h3>
               <p className="mt-1 text-[14px] text-muted">
-                Copy clean markdown or download README.md ready to commit.
+                Ask for targeted edits and inspect changes before exporting.
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-hairline bg-subtleBg p-3">
-              <span className="font-mono text-[12px] text-muted">
-                README.md · 2.4 KB
-              </span>
+            <div className="mt-5 space-y-2.5">
+              <div className="rounded-[8px] border border-hairline bg-subtleBg p-2.5 font-mono text-[11.5px]">
+                <div className="text-danger">
+                  - Built a distributed queue service across multiple clusters.
+                </div>
+                <div className="text-success">
+                  {refined
+                    ? "+ Distributed Go task queue with Redis retries."
+                    : "+ Distributed Go task queue with Prometheus metrics."}
+                </div>
+              </div>
+
               <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  aria-label="Sample refinement instruction"
+                  value={refineText}
+                  onChange={(e) => {
+                    setRefineText(e.target.value);
+                    setRefined(false);
+                  }}
+                  className="h-9 flex-1 rounded-control border border-hairline bg-surface px-2.5 text-[13px] text-ink focus:border-accent focus:outline-none"
+                />
                 <button
                   type="button"
-                  onClick={() => {
-                    setCopiedDemo(true);
-                    setTimeout(() => setCopiedDemo(false), 1500);
-                  }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-surface px-2.5 text-[12px] font-medium text-ink"
+                  onClick={() => setRefined((v) => !v)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-control bg-accent px-3 text-[12px] font-medium text-white"
                 >
-                  {copiedDemo ? (
-                    <Check className="h-3.5 w-3.5 text-success" strokeWidth={1.75} />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  )}
-                  <span>{copiedDemo ? "Copied" : "Copy"}</span>
+                  <Send className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  Apply
                 </button>
-                <span className="inline-flex h-8 items-center gap-1.5 rounded-control bg-accent px-2.5 text-[12px] font-medium text-white">
-                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Download</span>
-                </span>
               </div>
             </div>
           </div>
