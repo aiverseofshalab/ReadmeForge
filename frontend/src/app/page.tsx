@@ -4,6 +4,7 @@ import React from "react";
 import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero } from "@/components/landing/Hero";
+import { ProductShowcase } from "@/components/landing/ProductShowcase";
 import { BeforeAfterSection } from "@/components/landing/BeforeAfterSection";
 import { BentoSection } from "@/components/landing/BentoSection";
 import { HowItWorks } from "@/components/landing/HowItWorks";
@@ -19,6 +20,7 @@ export default function LandingPage() {
         <Navbar />
         <main className="flex-1">
           <Hero />
+          <ProductShowcase />
           <BeforeAfterSection />
           <BentoSection />
           <HowItWorks />

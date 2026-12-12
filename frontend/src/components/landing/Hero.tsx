@@ -1,66 +1,37 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Check, GitBranch, Lock, Star } from "lucide-react";
 import { MarkdownPreview } from "@/components/studio/MarkdownPreview";
 import { EXAMPLE_FORM_DATA } from "@/lib/example-data";
-import {
-  buildTemplateDraftMarkdown,
-  README_TEMPLATES,
-} from "@/lib/templates";
-import type { ReadmeTemplateId } from "@/types/readme";
-
-const HERO_TEMPLATE_IDS: ReadmeTemplateId[] = [
-  "professional-portfolio",
-  "minimal-developer",
-  "open-source",
-];
+import { buildTemplateDraftMarkdown } from "@/lib/templates";
 
 export function Hero() {
-  const [heroTemplateId, setHeroTemplateId] = useState<ReadmeTemplateId>(
-    "professional-portfolio"
-  );
-  const [heroName, setHeroName] = useState(EXAMPLE_FORM_DATA.basics.fullName);
-  const [heroRole, setHeroRole] = useState(EXAMPLE_FORM_DATA.basics.jobTitle);
-  const [heroTab, setHeroTab] = useState<"preview" | "raw">("preview");
-
-  const liveData = useMemo(
-    () => ({
-      ...EXAMPLE_FORM_DATA,
-      basics: {
-        ...EXAMPLE_FORM_DATA.basics,
-        fullName: heroName || "Aarav Mehta",
-        jobTitle: heroRole || "Software Engineer",
-      },
-    }),
-    [heroName, heroRole]
-  );
-
-  const renderedMarkdown = useMemo(
-    () => buildTemplateDraftMarkdown(liveData, heroTemplateId),
-    [liveData, heroTemplateId]
+  const heroMarkdown = useMemo(
+    () => buildTemplateDraftMarkdown(EXAMPLE_FORM_DATA, "professional-portfolio"),
+    []
   );
 
   return (
-    <section className="py-16 lg:py-[112px]">
+    <section className="py-20 lg:py-[120px]">
       <div className="mx-auto max-w-container px-6">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left column */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+          {/* Left editorial column */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-control border border-hairline bg-surface px-2.5 py-1 text-[12px] font-medium text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              <span>6 structured profile layouts</span>
+              <span>GitHub Profile README Studio</span>
             </div>
 
-            <h1 className="mt-5 text-[38px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[48px] lg:text-[54px] lg:leading-[58px]">
+            <h1 className="mt-6 text-[38px] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[48px] lg:text-[54px] lg:leading-[58px]">
               Your GitHub Profile. Professionally Crafted.
             </h1>
 
             <p className="mt-5 text-[16px] leading-[26px] text-muted">
-              ReadmeForge helps developers turn projects, technical skills, and
-              achievements into clean, well-structured GitHub profile README.md
-              files with live preview and Markdown export.
+              ReadmeForge helps developers turn real projects, categorized
+              skills, and milestones into structured GitHub profile README.md
+              files ready to commit.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -79,7 +50,7 @@ export function Hero() {
               </a>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted">
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-5 text-[12px] text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" strokeWidth={1.75} aria-hidden="true" />
                 Free to use
@@ -90,165 +61,74 @@ export function Hero() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-subtle" strokeWidth={1.5} aria-hidden="true" />
-                Drafts stay in your browser
+                Saved locally in browser
               </span>
             </div>
           </div>
 
-          {/* Right column: realistic interactive ReadmeForge builder representation */}
+          {/* Right column: realistic full-scale GitHub profile README preview */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-card border border-hairline bg-surface shadow-window">
-              {/* Top workspace bar */}
-              <div className="flex h-10 items-center justify-between border-b border-hairline bg-subtleBg px-3.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[12px] font-medium text-ink">
-                    aaravmehta / README.md
-                  </span>
-                  <span className="hidden rounded border border-hairline bg-surface px-1.5 py-0.5 text-[11px] text-muted sm:inline">
-                    Saved just now
+            <div className="overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-window">
+              {/* GitHub-like repository header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-subtleBg px-4 py-2.5">
+                <div className="flex items-center gap-2 text-[12px]">
+                  <GitBranch className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="font-mono font-medium text-ink">
+                    aaravmehta / aaravmehta / README.md
                   </span>
                 </div>
 
-                <div className="inline-flex rounded-[6px] border border-hairline bg-surface p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setHeroTab("preview")}
-                    className={`rounded px-2 py-0.5 text-[11px] font-medium ${
-                      heroTab === "preview"
-                        ? "bg-subtleBg text-ink"
-                        : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    Preview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHeroTab("raw")}
-                    className={`rounded px-2 py-0.5 text-[11px] font-medium ${
-                      heroTab === "raw"
-                        ? "bg-subtleBg text-ink"
-                        : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    Markdown
-                  </button>
+                <div className="flex items-center gap-3 text-[11px] text-muted">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                    Profile README
+                  </span>
+                  <span className="rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink">
+                    Public
+                  </span>
                 </div>
               </div>
 
-              {/* Split builder preview */}
-              <div className="grid grid-cols-1 md:grid-cols-12">
-                {/* Left form controls */}
-                <div className="border-b border-hairline bg-canvas/60 p-4 md:col-span-5 md:border-b-0 md:border-r">
-                  <div className="space-y-3">
-                    <div>
-                      <label
-                        htmlFor="hero-name"
-                        className="mb-1 block text-[11px] font-medium text-muted"
-                      >
-                        Full name
-                      </label>
-                      <input
-                        id="hero-name"
-                        type="text"
-                        value={heroName}
-                        onChange={(e) => setHeroName(e.target.value)}
-                        className="h-8 w-full rounded-[6px] border border-hairline bg-surface px-2.5 text-[12px] text-ink focus:border-accent focus:outline-none"
-                      />
-                    </div>
+              {/* Real rendered README preview */}
+              <div className="max-h-[460px] overflow-y-auto p-5 sm:p-6">
+                <MarkdownPreview content={heroMarkdown} />
 
-                    <div>
-                      <label
-                        htmlFor="hero-role"
-                        className="mb-1 block text-[11px] font-medium text-muted"
-                      >
-                        Role title
-                      </label>
-                      <input
-                        id="hero-role"
-                        type="text"
-                        value={heroRole}
-                        onChange={(e) => setHeroRole(e.target.value)}
-                        className="h-8 w-full rounded-[6px] border border-hairline bg-surface px-2.5 text-[12px] text-ink focus:border-accent focus:outline-none"
-                      />
+                {/* Clean GitHub stats footer strip */}
+                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-hairline pt-4 sm:grid-cols-2">
+                  <div className="rounded-[8px] border border-hairline bg-subtleBg/50 p-3">
+                    <div className="text-[11px] font-semibold text-ink">
+                      GitHub Stats
                     </div>
-
-                    <div>
-                      <div className="mb-1 text-[11px] font-medium text-muted">
-                        Skills
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+                      <div>
+                        <div className="font-mono font-semibold text-ink">412</div>
+                        <div className="text-muted">Commits</div>
                       </div>
-                      <div className="flex flex-wrap gap-1">
-                        {["TypeScript", "Go", "Next.js", "PostgreSQL", "Redis"].map(
-                          (skill) => (
-                            <span
-                              key={skill}
-                              className="rounded border border-hairline bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink"
-                            >
-                              {skill}
-                            </span>
-                          )
-                        )}
+                      <div>
+                        <div className="font-mono font-semibold text-ink">38</div>
+                        <div className="text-muted">PRs</div>
                       </div>
-                    </div>
-
-                    <div>
-                      <div className="mb-1 text-[11px] font-medium text-muted">
-                        Projects & GitHub stats
-                      </div>
-                      <div className="space-y-1.5 rounded-[6px] border border-hairline bg-surface p-2 text-[11px]">
-                        <div className="flex items-center justify-between text-ink">
-                          <span className="font-medium">PulseQueue</span>
-                          <span className="text-success">Live</span>
-                        </div>
-                        <div className="flex items-center justify-between border-t border-hairline pt-1.5 text-muted">
-                          <span>GitHub stats card</span>
-                          <span className="font-mono text-accentInk">Enabled</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="mb-1 text-[11px] font-medium text-muted">
-                        Template layout
-                      </div>
-                      <div className="space-y-1">
-                        {HERO_TEMPLATE_IDS.map((id) => {
-                          const tpl = README_TEMPLATES.find((t) => t.id === id);
-                          if (!tpl) return null;
-                          const active = heroTemplateId === id;
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              onClick={() => setHeroTemplateId(id)}
-                              className={`flex h-7 w-full items-center justify-between rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
-                                active
-                                  ? "border-accent bg-surface text-ink"
-                                  : "border-hairline bg-surface/60 text-muted hover:text-ink"
-                              }`}
-                            >
-                              <span className="truncate">{tpl.name}</span>
-                              {active && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                              )}
-                            </button>
-                          );
-                        })}
+                      <div>
+                        <div className="font-mono font-semibold text-ink">184</div>
+                        <div className="text-muted">Stars</div>
                       </div>
                     </div>
                   </div>
-                </div>
-
-                {/* Right live preview */}
-                <div className="max-h-[380px] overflow-y-auto p-4 md:col-span-7">
-                  {heroTab === "preview" ? (
-                    <div className="scale-[0.94] origin-top-left w-[106%]">
-                      <MarkdownPreview content={renderedMarkdown} />
+                  <div className="rounded-[8px] border border-hairline bg-subtleBg/50 p-3">
+                    <div className="text-[11px] font-semibold text-ink">
+                      Contribution Streak
                     </div>
-                  ) : (
-                    <pre className="whitespace-pre-wrap rounded-[8px] border border-hairline bg-subtleBg p-3 font-mono text-[11.5px] leading-[1.6] text-ink">
-                      {renderedMarkdown}
-                    </pre>
-                  )}
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                      <div>
+                        <div className="font-mono font-semibold text-accentInk">24 days</div>
+                        <div className="text-muted">Current</div>
+                      </div>
+                      <div>
+                        <div className="font-mono font-semibold text-ink">61 days</div>
+                        <div className="text-muted">Longest</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

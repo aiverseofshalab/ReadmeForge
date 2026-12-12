@@ -61,7 +61,7 @@ export function WorkspaceTopBar({
       className="sticky top-0 z-40 border-b border-hairline backdrop-blur-md"
       style={{ backgroundColor: "var(--bg-nav-glass)" }}
     >
-      <div className="mx-auto flex h-14 max-w-container items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6">
         {/* Left: Logo, editable project name, autosave */}
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Link
@@ -85,7 +85,7 @@ export function WorkspaceTopBar({
               value={projectName}
               onChange={(e) => onProjectNameChange(e.target.value)}
               aria-label="Project name"
-              className="h-8 w-28 truncate rounded-control border border-transparent bg-transparent px-2 font-mono text-[13px] font-medium text-ink transition-colors hover:border-hairline hover:bg-surface focus:border-accent focus:bg-surface focus:outline-none sm:w-40"
+              className="h-8 w-28 truncate rounded-control border border-transparent bg-transparent px-2 font-mono text-[13px] font-medium text-ink transition-colors hover:border-hairline hover:bg-surface focus:border-accent focus:bg-surface focus:outline-none sm:w-44"
             />
             <span className="hidden items-center gap-1 text-[12px] text-muted xl:inline-flex">
               <Check className="h-3.5 w-3.5 text-success" strokeWidth={1.75} aria-hidden="true" />
@@ -115,7 +115,7 @@ export function WorkspaceTopBar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onPreviewTabChange(tab.value)}
-                className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`h-7 rounded-[6px] px-3 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active
                     ? "border border-hairline bg-surface text-ink shadow-card"
                     : "text-muted hover:text-ink"

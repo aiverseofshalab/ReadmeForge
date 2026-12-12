@@ -597,7 +597,7 @@ export function BuilderWorkspace() {
           commands={commands}
         />
 
-        {/* Mobile / Tablet compact top stepper & Editor/Preview bar */}
+        {/* Mobile / Tablet compact top stepper & Editor/Preview toggle */}
         <div className="border-b border-hairline bg-surface px-4 py-2.5 lg:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -653,20 +653,20 @@ export function BuilderWorkspace() {
           </div>
         </div>
 
-        {/* Main 3-pane workspace */}
-        <main className="mx-auto w-full max-w-container flex-1 px-4 py-6 sm:px-6">
+        {/* Balanced 3-pane workspace */}
+        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-5 pb-24 sm:px-6 lg:py-6 lg:pb-8">
           {!hydrated ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_1fr]">
-              <div className="h-64 animate-pulse rounded-card bg-surface border border-hairline" />
-              <div className="h-96 animate-pulse rounded-card bg-surface border border-hairline" />
-              <div className="h-96 animate-pulse rounded-card bg-surface border border-hairline" />
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[212px_1fr_1.12fr]">
+              <div className="h-64 animate-pulse rounded-card border border-hairline bg-surface" />
+              <div className="h-96 animate-pulse rounded-card border border-hairline bg-surface" />
+              <div className="h-96 animate-pulse rounded-card border border-hairline bg-surface" />
             </div>
           ) : (
             <div
-              className={`grid grid-cols-1 items-start gap-6 ${
+              className={`grid grid-cols-1 items-start gap-5 ${
                 sidebarCollapsed
-                  ? "lg:grid-cols-[56px_minmax(0,1fr)_minmax(0,1.06fr)]"
-                  : "lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.06fr)]"
+                  ? "lg:grid-cols-[52px_minmax(0,1fr)_minmax(0,1.12fr)]"
+                  : "lg:grid-cols-[212px_minmax(0,1fr)_minmax(0,1.12fr)]"
               }`}
             >
               {/* Left Sidebar (Desktop) */}
@@ -776,7 +776,7 @@ export function BuilderWorkspace() {
                 )}
               </aside>
 
-              {/* Center Form Pane */}
+              {/* Center Editing Canvas */}
               <section
                 aria-label={activeMeta.title}
                 className={`rounded-card border border-hairline bg-surface p-5 shadow-card sm:p-6 ${
@@ -786,9 +786,9 @@ export function BuilderWorkspace() {
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-4">
                   <div>
                     <div className="text-[12px] font-medium text-accentInk">
-                      Step {step + 1} of {STEP_META.length}
+                      {activeMeta.title} · Step {step + 1} of {STEP_META.length}
                     </div>
-                    <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-ink">
+                    <h1 className="mt-1 text-[21px] font-semibold tracking-[-0.02em] text-ink">
                       {activeMeta.title}
                     </h1>
                     <p className="mt-0.5 text-[13px] text-muted">
@@ -857,7 +857,8 @@ export function BuilderWorkspace() {
                   />
                 )}
 
-                <div className="mt-8 flex items-center justify-between gap-3 border-t border-hairline pt-4">
+                {/* Desktop inline step footer */}
+                <div className="mt-8 hidden items-center justify-between gap-3 border-t border-hairline pt-4 lg:flex">
                   <Button
                     variant="secondary"
                     onClick={() => {
@@ -908,6 +909,33 @@ export function BuilderWorkspace() {
             </div>
           )}
         </main>
+
+        {/* Mobile accessible bottom action bar */}
+        {hydrated && mobilePane === "editor" && (
+          <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-hairline bg-surface px-4 py-3 shadow-card lg:hidden">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setErrors({});
+                setStep((step - 1) as WizardStepIndex);
+              }}
+              disabled={step === 0}
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span>Back</span>
+            </Button>
+
+            <span className="text-[12px] font-medium text-muted">
+              Step {step + 1} / {STEP_META.length}
+            </span>
+
+            <Button variant="primary" size="sm" onClick={handleNextStep}>
+              <span>{step === 5 ? "Generate" : "Continue"}</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </Button>
+          </div>
+        )}
 
         <SheetModal
           open={confirmResetOpen}
